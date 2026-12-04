@@ -1,0 +1,9 @@
+Programmes du projet FabriConnect, vus en cours et en TP.
+Ils servent de modeles : lisez-les, comprenez-les, puis adaptez-les a votre sujet (autres champs, autres noms,
+autre cle de regroupement). Ne les copiez pas tels quels : ils ne repondent pas a votre enonce.
+
+  batch_spark.py            lecture d'un CSV et agregations avec Spark (Brique 2)
+  vers_mongo.py             ecrire des resultats Spark dans MongoDB
+  producteur_mesures.py     publier des messages JSON dans Kafka
+  streaming_alertes.py      lire Kafka en streaming, fenetre d'une minute, foreachBatch vers MongoDB (Briques 4 et 5)
+  entrainer_modele.py       pipeline MLlib : apprentissage, test, evaluation (Brique 6, facultative)

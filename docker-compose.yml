@@ -1,0 +1,56 @@
+services:
+  hadoop:
+    build: ./hadoop
+    container_name: hadoop
+    hostname: hadoop
+    ports:
+      - "${HADOOP_UI_PORT:-9870}:9870"
+    volumes:
+      - hdfs_data:/hdfs
+      - ./donnees:/donnees
+      - ./scripts:/scripts
+
+  kafka:
+    image: apache/kafka:3.9.0
+    container_name: kafka
+    hostname: kafka
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_HEAP_OPTS: "-Xmx512m -Xms512m"
+
+  mongo:
+    image: mongo:7.0
+    container_name: mongo
+    hostname: mongo
+    command: ["mongod", "--wiredTigerCacheSizeGB", "0.25"]
+    ports:
+      - "${MONGO_PORT:-27017}:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  labo:
+    build: ./labo
+    container_name: labo
+    hostname: labo
+    depends_on:
+      - hadoop
+      - kafka
+      - mongo
+    volumes:
+      - ./scripts:/scripts
+      - ./donnees:/donnees
+      - ./mon_projet:/travail
+
+volumes:
+  hdfs_data:
+  mongo_data:

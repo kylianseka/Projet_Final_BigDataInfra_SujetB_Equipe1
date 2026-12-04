@@ -1,0 +1,75 @@
+Projet final Big Data Infrastructures : dossier de ressources, Sujet B
+===========================================================================
+Sujet B : Trafic aerien : suivi des retards de vols
+
+Ce dossier fournit l'environnement technique et les donnees de votre sujet. C'est un projet d'evaluation, pas un TP guide :
+aucune etape n'est detaillee ici et aucun programme du pipeline n'est fourni. Le cahier des charges est la fiche de projet ;
+pour realiser chaque brique, appuyez-vous sur ce que nous avons fait en cours et en TP (dossier exemples_FabriConnect).
+
+1. Contenu
+----------
+  docker-compose.yml, hadoop/, labo/   les quatre services : hadoop (HDFS), kafka, mongo, labo (Python, Spark, outils)
+  donnees/vols_historique.csv                    l'historique de votre sujet
+  scripts/producteur.py                publie le flux de messages de votre sujet dans Kafka
+  scripts/verifier_environnement.py    teste que les quatre services repondent
+  exemples_FabriConnect/               les programmes du projet FabriConnect vus en cours et en TP, a lire et a adapter
+  mon_projet/                          votre dossier de travail : un dossier par brique et un README a completer
+
+2. Demarrage (une seule fois, avec une bonne connexion : plusieurs Go a telecharger)
+-----------------------------------------------------------------------------------
+  1. Installer et lancer Docker Desktop (attendre l'etat "running").
+  2. Decompresser ce dossier, par exemple dans C:\projet_final (pas dans OneDrive).
+  3. Ouvrir PowerShell dans ce dossier et taper, une commande a la fois :
+       docker compose up -d --build
+       docker compose ps
+       docker exec labo python /scripts/verifier_environnement.py
+  4. docker compose ps doit montrer quatre services "running", et le test se terminer par "Tout est pret."
+     Si "Spark et HDFS" echoue juste apres le demarrage, attendre un instant et recommencer.
+
+3. Adresses et dossiers
+-----------------------
+  HDFS      hdfs://hadoop:9000       interface web : http://localhost:9870
+  Kafka     kafka:9092
+  MongoDB   mongodb://mongo:27017
+  Spark     dans le conteneur labo (PySpark 3.5.3, connecteur Kafka et MLlib inclus)
+
+  donnees/     est /donnees dans les conteneurs hadoop et labo
+  scripts/     est /scripts dans hadoop et labo
+  mon_projet/  est /travail dans labo (exemple : docker exec labo python /travail/brique2_batch/mon_programme.py)
+  Dossier HDFS conseille pour votre sujet : /projet/vols
+
+4. Le flux en direct
+--------------------
+  Le producteur envoie environ dix messages JSON par seconde dans le topic vols_live, avec les champs :
+  vol_id, compagnie, aeroport_depart, retard_min, horodatage
+  Exemple de message :
+  {"vol_id": "LV000050", "compagnie": "SkyFrance", "aeroport_depart": "CDG", "retard_min": 8, "horodatage": "2026-11-27T10:31:20"}
+
+    docker exec labo python /scripts/producteur.py --sujet B
+
+  Options : --debit 20 (messages par seconde), --duree 300 (s'arrete apres 300 secondes), --topic nom.
+  Le producteur ne cree pas le topic : sa creation fait partie du projet (Brique 3). Sans --duree il tourne sans fin
+  (Ctrl+C pour l'arreter).
+
+5. Livrables
+------------
+  Respecter le nommage de la fiche de projet. Exemple pour le groupe 07 :
+    Projet_BigDataInfrastructures_Groupe07_SujetB, Schema_Architecture_Groupe07_SujetB.pdf,
+    Rapport_Projet_BigDataInfrastructures_Groupe07_SujetB.pdf, Soutenance_Groupe07_SujetB.pptx, Demo_Groupe07_SujetB.mp4
+  mon_projet/README_modele.md est un modele de README : renommez-le README.md et completez-le.
+
+6. En cas de probleme
+---------------------
+  - "port is already allocated" : creer un fichier .env (avec le point, sans .txt) a cote de docker-compose.yml, avec
+    HADOOP_UI_PORT=9871 et/ou MONGO_PORT=27018, puis docker compose up -d.
+  - NoBrokersAvailable ou Connection refused vers kafka : Kafka demarre lentement, attendre et recommencer.
+  - Failed to find data source: kafka : docker compose build --no-cache labo, puis docker compose up -d.
+  - Name node is in safe mode : HDFS vient de demarrer, attendre un instant.
+  - Code 137 ou poste tres lent : fermer les autres programmes, augmenter la memoire de Docker Desktop (6 Go minimum).
+  - Sous Git Bash, les chemins sont deformes : utiliser PowerShell. Une commande docker s'ecrit sur une seule ligne.
+
+7. Arret
+--------
+  docker compose down        arrete les outils et conserve vos donnees
+  docker compose up -d       les redemarre
+  N'utilisez jamais docker compose down -v : il supprime les donnees de HDFS et de MongoDB.
