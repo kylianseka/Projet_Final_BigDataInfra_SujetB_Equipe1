@@ -56,6 +56,18 @@ services:
       - ./donnees:/donnees
       - ./mon_projet:/travail
 
+  tableau_de_bord:
+    build: ./mon_projet/visualisation_streaming
+    container_name: tableau_de_bord
+    depends_on:
+      - mongo
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+    ports:
+      - "${STREAMLIT_PORT:-8501}:8501"
+    volumes:
+      - ./mon_projet/visualisation_streaming:/app
+
 volumes:
   hdfs_data:
   mongo_data:
