@@ -49,6 +49,8 @@ services:
     environment:
       LAKE_ACTIVE: ${LAKE_ACTIVE:-false}
       LAKE_ROOT: ${LAKE_ROOT:-/travail/lac}
+      AZURE_STORAGE_ACCOUNT: ${AZURE_STORAGE_ACCOUNT:-}
+      AZURE_STORAGE_KEY: ${AZURE_STORAGE_KEY:-}
     volumes:
       - ./scripts:/scripts
       - ./donnees:/donnees
