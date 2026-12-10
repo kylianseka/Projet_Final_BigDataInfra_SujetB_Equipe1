@@ -37,16 +37,17 @@ def main() -> None:
     collection = MongoClient(args.uri)[config.MONGO_DB][config.LIVE_COLLECTION]
     collection.create_index([("debut", ASCENDING), ("aeroport_depart", ASCENDING)], unique=True)
 
-    spark = build_spark("brique4_streaming_vols")
-    messages = (
+    spark = build_spark("brique4_streaming_vols", delta=config.LAKE_ACTIVE)
+    kafka_records = (
         spark.readStream.format("kafka")
         .option("kafka.bootstrap.servers", args.broker)
         .option("subscribe", args.topic)
         .option("startingOffsets", "latest")
         .load()
-        .select(F.from_json(F.col("value").cast("string"), LIVE_JSON_SCHEMA).alias("m"))
-        .select("m.*")
     )
+    messages = kafka_records.select(
+        F.from_json(F.col("value").cast("string"), LIVE_JSON_SCHEMA).alias("m")
+    ).select("m.*")
     valid, rejected = validate_flights(messages, is_history=False)
 
     windows = (
@@ -92,12 +93,31 @@ def main() -> None:
         .option("checkpointLocation", f"{args.checkpoint}/rejets")
         .start()
     )
+    queries = [windows_query, rejections_query]
+    if config.LAKE_ACTIVE:
+        # Couche Bronze du lac : message brut + métadonnées Kafka, append exactement une fois (checkpoint)
+        bronze_path = config.lake_path("bronze", "vols_live")
+        queries.append(
+            kafka_records.select(
+                F.col("value").cast("string").alias("valeur_json"),
+                F.col("key").cast("string").alias("cle_kafka"),
+                "partition",
+                "offset",
+                F.col("timestamp").alias("timestamp_kafka"),
+                F.current_timestamp().alias("_date_ingestion"),
+            )
+            .writeStream.format("delta")
+            .outputMode("append")
+            .option("checkpointLocation", f"{args.checkpoint}/bronze")
+            .start(bronze_path)
+        )
+        print(f"lac actif : messages bruts ecrits dans {bronze_path}", flush=True)
     print(f"streaming demarre sur {args.topic}, ecriture dans {config.MONGO_DB}.{config.LIVE_COLLECTION}", flush=True)
 
     if args.duree > 0:
         windows_query.awaitTermination(args.duree)
-        windows_query.stop()
-        rejections_query.stop()
+        for query in queries:
+            query.stop()
         print(f"arret apres {args.duree} s, {collection.count_documents({})} fenetres dans MongoDB", flush=True)
     else:
         spark.streams.awaitAnyTermination()
