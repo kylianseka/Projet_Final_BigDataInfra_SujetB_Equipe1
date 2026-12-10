@@ -46,6 +46,9 @@ services:
       - hadoop
       - kafka
       - mongo
+    environment:
+      LAKE_ACTIVE: ${LAKE_ACTIVE:-false}
+      LAKE_ROOT: ${LAKE_ROOT:-/travail/lac}
     volumes:
       - ./scripts:/scripts
       - ./donnees:/donnees

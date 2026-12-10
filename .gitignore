@@ -17,6 +17,7 @@ checkpoint*/
 # Données générées par le pipeline
 donnees/copie_locale/
 mon_projet/checkpoints/
+mon_projet/lac/
 
 # Éditeurs et OS
 .vscode/
