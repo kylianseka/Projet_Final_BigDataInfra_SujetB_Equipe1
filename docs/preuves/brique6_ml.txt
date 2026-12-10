@@ -1,0 +1,8 @@
+vols : 15000 | retardes : 3670 (24.5 %)
+accuracy du modele naif 'toujours a l'heure' : 75.5 % (il ne detecte aucun retard)
+apprentissage : 12058 vols | test : 2942 vols
+AUC ROC sur le jeu de test : 0.664 (0,5 = hasard)
+seuil 0.5 : vrais positifs 54, fausses alertes 36, retards manques 700, vrais negatifs 2152
+accuracy 0.750 | precision 0.600 | rappel 0.072
+accuracy du modele naif sur ce jeu de test : 0.744
+seuil 0.3 : rappel 0.488, fausses alertes 552

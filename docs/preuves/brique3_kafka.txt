@@ -1,0 +1,27 @@
+﻿
+>>> Creation du topic
+$ /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic vols_live --partitions 3 --replication-factor 1
+WARNING: Due to limitations in metric names, topics with a period ('.') or underscore ('_') could collide. To avoid issues it is best to use either, but not both.
+Created topic vols_live.
+
+>>> Description du topic
+$ /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --describe --topic vols_live
+Topic: vols_live	TopicId: H7S0wsyEQRmtzPaVgCiCrg	PartitionCount: 3	ReplicationFactor: 1	Configs: 
+	Topic: vols_live	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: vols_live	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: vols_live	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+
+>>> Publication d'un echantillon (10 s)
+$ python /scripts/producteur.py --sujet B --duree 10
+publication dans le topic vols_live a 10 messages par seconde (Ctrl+C pour arreter)
+50 messages envoyes, dernier : {'vol_id': 'LV000050', 'compagnie': 'TransAlpes', 'aeroport_depart': 'CDG', 'retard_min': 48, 'horodatage': '2026-12-10T13:34:54'}
+termine : 99 messages
+
+>>> Controle de la reception (5 messages)
+$ /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server kafka:9092 --topic vols_live --from-beginning --max-messages 5 --property print.partition=true --property print.key=true
+Partition:1	MRS	{"vol_id": "LV000003", "compagnie": "EuroJet", "aeroport_depart": "MRS", "retard_min": 3, "horodatage": "2026-12-10T13:34:49"}
+Partition:1	BOD	{"vol_id": "LV000004", "compagnie": "EuroJet", "aeroport_depart": "BOD", "retard_min": 4, "horodatage": "2026-12-10T13:34:49"}
+Partition:1	MRS	{"vol_id": "LV000005", "compagnie": "AeroNord", "aeroport_depart": "MRS", "retard_min": 0, "horodatage": "2026-12-10T13:34:49"}
+Partition:1	BOD	{"vol_id": "LV000008", "compagnie": "AeroNord", "aeroport_depart": "BOD", "retard_min": 0, "horodatage": "2026-12-10T13:34:50"}
+Partition:1	TLS	{"vol_id": "LV000010", "compagnie": "AeroNord", "aeroport_depart": "TLS", "retard_min": 0, "horodatage": "2026-12-10T13:34:50"}
+Processed a total of 5 messages

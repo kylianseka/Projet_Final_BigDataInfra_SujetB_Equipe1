@@ -1,0 +1,15 @@
+$ docker compose ps
+NAME      IMAGE                                             STATUS
+hadoop    projet_final_bigdatainfra_sujetb_equipe1-hadoop   Up 13 hours
+kafka     apache/kafka:3.9.0                                Up 13 hours
+labo      projet_final_bigdatainfra_sujetb_equipe1-labo     Up 13 hours
+mongo     mongo:7.0                                         Up 13 hours
+
+$ docker exec labo python /scripts/verifier_environnement.py
+OK      Fichiers de donnees - fichier historique present : vols_historique.csv
+OK      Connecteur Kafka - connecteur Kafka de Spark present
+OK      Kafka - topics existants : vols_live
+OK      MongoDB - MongoDB repond, version 7.0.50
+OK      Spark et HDFS - Spark demarre, HDFS repond, racine : projet
+
+Tout est pret.

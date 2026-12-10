@@ -1,0 +1,71 @@
+﻿
+>>> Creation du dossier HDFS
+$ hdfs dfs -mkdir -p /projet/vols
+
+>>> Depot du fichier historique
+$ hdfs dfs -put -f /donnees/vols_historique.csv /projet/vols/
+
+>>> Verification du depot
+$ hdfs dfs -ls -h /projet/vols
+Found 1 items
+-rw-r--r--   1 root supergroup    870.1 K 2026-12-10 13:32 /projet/vols/vols_historique.csv
+
+>>> Taille exacte en octets
+$ hdfs dfs -du /projet/vols/vols_historique.csv
+891001  891001  /projet/vols/vols_historique.csv
+
+>>> Blocs et replication
+$ hdfs fsck /projet/vols/vols_historique.csv -files -blocks -locations
+Connecting to namenode via http://hadoop:9870/fsck?ugi=root&files=1&blocks=1&locations=1&path=%2Fprojet%2Fvols%2Fvols_historique.csv
+FSCK started by root (auth:SIMPLE) from /172.18.0.3 for path /projet/vols/vols_historique.csv at Thu Dec 10 13:33:02 UTC 2026
+
+/projet/vols/vols_historique.csv 891001 bytes, replicated: replication=1, 1 block(s):  OK
+0. BP-1156005070-172.18.0.3-1796863315031:blk_1073741826_1002 len=891001 Live_repl=1  [DatanodeInfoWithStorage[172.18.0.3:9866,DS-ac9ad04e-0824-43f8-8663-eed062d73294,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	1
+ Number of racks:		1
+ Total dirs:			0
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	891001 B
+ Total files:	1
+ Total blocks (validated):	1 (avg. block size 891001 B)
+ Minimally replicated blocks:	1 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	1
+ Average block replication:	1.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Thu Dec 10 13:33:02 UTC 2026 in 2 milliseconds
+
+
+The filesystem under path '/projet/vols/vols_historique.csv' is HEALTHY
+
+>>> Copie locale pour Spark
+$ mkdir -p /donnees/copie_locale && hdfs dfs -get -f /projet/vols/vols_historique.csv /donnees/copie_locale/
+
+>>> Controle de la copie locale
+$ wc -l /donnees/copie_locale/vols_historique.csv && cmp /donnees/vols_historique.csv /donnees/copie_locale/vols_historique.csv && echo 'copie identique a l original'
+15001 /donnees/copie_locale/vols_historique.csv
+copie identique a l original

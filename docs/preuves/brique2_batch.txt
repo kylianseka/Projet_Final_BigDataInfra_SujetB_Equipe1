@@ -1,0 +1,41 @@
+lignes lues : 15000 | valides : 15000 | rejetees : 0
+
+(a) nombre de vols et retard moyen par aeroport de depart
++---------------+-------+----------+---------------+
+|aeroport_depart|nb_vols|retard_moy|taux_retard_pct|
++---------------+-------+----------+---------------+
+|            CDG|   3921|     16.04|          30.83|
+|            ORY|   2040|     13.81|          28.09|
+|            MRS|   1518|      13.2|          23.32|
+|            NCE|   2111|     12.92|          23.54|
+|            LYS|   1628|     12.25|          23.46|
+|            TLS|   1402|     11.05|          17.76|
+|            BOD|   1191|     10.95|          17.63|
+|            NTE|   1189|     10.41|          16.48|
++---------------+-------+----------+---------------+
+
+(b) taux de vols retardes (%) par compagnie
++----------+-------+----------+---------------+
+| compagnie|nb_vols|retard_moy|taux_retard_pct|
++----------+-------+----------+---------------+
+|  BlueWing|   2408|     16.64|          32.93|
+|   EuroJet|   2343|     15.39|          29.49|
+|MistralAir|   1853|     13.85|           25.8|
+| SkyFrance|   3557|     12.58|          23.08|
+|TransAlpes|   1863|     12.25|          21.52|
+|  AeroNord|   2976|     10.03|          16.33|
++----------+-------+----------+---------------+
+
+(c) les 5 liaisons les plus frequentes
++---------------+----------------+-------+
+|aeroport_depart|aeroport_arrivee|nb_vols|
++---------------+----------------+-------+
+|            CDG|             NCE|   1244|
+|            CDG|             MRS|    840|
+|            NCE|             CDG|    769|
+|            CDG|             LYS|    736|
+|            ORY|             NCE|    727|
++---------------+----------------+-------+
+
+MongoDB aerien.stats_vols : 211 documents calcules, 211 inseres ou modifies, 211 au total
+MongoDB aerien.stats_vols : 211 documents calcules, 0 inseres ou modifies, 211 au total

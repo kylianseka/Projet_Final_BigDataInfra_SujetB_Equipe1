@@ -6,6 +6,10 @@ Pipeline Big Data de bout en bout (HDFS, Spark, Kafka, Spark Structured Streamin
 
 Membres de l'équipe : *(à compléter)*
 
+Rapport du projet avec résultats et captures : [docs/Rapport_Projet_BigDataInfrastructures_Groupe01_SujetB.pdf](docs/Rapport_Projet_BigDataInfrastructures_Groupe01_SujetB.pdf) ([source Markdown](docs/Rapport_Projet_BigDataInfrastructures_Groupe01_SujetB.md)).
+
+Rapport de cadrage (analyse du problème et stack retenue) : [docs/rapport_probleme_et_stack.md](docs/rapport_probleme_et_stack.md), version PDF : [docs/rapport_probleme_et_stack.pdf](docs/rapport_probleme_et_stack.pdf).
+
 ---
 
 ## Question à laquelle le pipeline répond
