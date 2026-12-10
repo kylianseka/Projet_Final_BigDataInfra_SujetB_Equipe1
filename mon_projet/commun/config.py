@@ -1,4 +1,5 @@
 """Noms et paramètres partagés par toutes les briques (Sujet B, trafic aérien)."""
+import os
 from typing import Final
 
 HDFS_URI: Final[str] = "hdfs://hadoop:9000"
@@ -15,6 +16,14 @@ BATCH_COLLECTION: Final[str] = "stats_vols"
 LIVE_COLLECTION: Final[str] = "vols_live"
 
 CHECKPOINT_DIR: Final[str] = "/travail/checkpoints"
+
+# Lac médaillon (Delta Lake). Racine locale par défaut ; abfss://... une fois Azure prêt (variable LAKE_ROOT).
+LAKE_ACTIVE: Final[bool] = os.environ.get("LAKE_ACTIVE", "false").lower() == "true"
+LAKE_ROOT: Final[str] = os.environ.get("LAKE_ROOT", "/travail/lac").rstrip("/")
+
+
+def lake_path(layer: str, table: str) -> str:
+    return f"{LAKE_ROOT}/{layer}/{table}"
 
 DELAY_THRESHOLD_MIN: Final[int] = 15
 MAX_DELAY_MIN: Final[int] = 600
