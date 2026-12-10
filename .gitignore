@@ -14,6 +14,10 @@ derby.log
 checkpoint*/
 *.crc
 
+# Données générées par le pipeline
+donnees/copie_locale/
+mon_projet/checkpoints/
+
 # Éditeurs et OS
 .vscode/
 .idea/
