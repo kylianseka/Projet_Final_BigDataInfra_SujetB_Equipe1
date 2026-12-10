@@ -1,0 +1,15 @@
+* text=auto
+
+# Exécutés dans des conteneurs Linux : toujours LF, même après un clone Windows
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.py text eol=lf
+*.xml text eol=lf
+*.yml text eol=lf
+
+# Scripts PowerShell : CRLF sous Windows
+*.ps1 text eol=crlf
+
+*.pdf binary
+*.pbix binary
+*.png binary
