@@ -68,6 +68,18 @@ services:
     volumes:
       - ./mon_projet/visualisation_streaming:/app
 
+  # Interface web de MongoDB. Sans mot de passe : publiée sur 127.0.0.1 seulement, invisible depuis le réseau
+  mongo_express:
+    image: mongo-express:1.0.2-20-alpine3.19
+    container_name: mongo_express
+    depends_on:
+      - mongo
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://mongo:27017
+      ME_CONFIG_BASICAUTH: "false"
+    ports:
+      - "127.0.0.1:${MONGO_EXPRESS_PORT:-8081}:8081"
+
 volumes:
   hdfs_data:
   mongo_data:
